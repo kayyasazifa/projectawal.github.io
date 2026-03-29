@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Web Information - Kayyasa Azifa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* Background Gradient Animasi */
+        .glass-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        .dark .glass-bg {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .bento-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .bento-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .dark .bento-card:hover {
+            background: rgba(30, 41, 59, 0.6);
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dark .loading-overlay {
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-white min-h-screen selection:bg-white/30">
+
+    <div class="glass-bg"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading" class="loading-overlay">
+        <div class="flex flex-col items-center">
+            <div class="relative w-16 h-16">
+                <div class="absolute inset-0 border-4 border-white/20 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-t-white rounded-full animate-spin"></div>
+            </div>
+            <p class="mt-4 font-bold tracking-widest uppercase text-xs" id="loading-text">Memuat...</p>
+        </div>
+    </div>
+    
+
+    <div class="max-w-6xl mx-auto px-4 py-8 pb-32 md:pb-12 relative z-10">
+        
+        <!-- Header Controls -->
+        <header class="flex justify-between items-center mb-12 glass-card p-4 rounded-3xl">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-white to-white/50 rounded-2xl flex items-center justify-center text-indigo-600 font-black text-2xl shadow-lg">
+                    KA
+                </div>
+                <h1 class="text-xl font-black tracking-tighter">Kayyasa Azifa.</h1>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="toggleLanguage()" class="px-4 py-2 rounded-xl glass-card hover:bg-white/20 transition-all flex items-center gap-2">
+                    <i data-lucide="languages" class="w-4 h-4 text-white"></i>
+                    <span id="lang-label" class="text-xs font-bold">EN</span>
+                </button>
+                <button onclick="toggleDarkMode()" class="p-2 w-10 h-10 rounded-xl glass-card hover:bg-white/20 transition-all flex items-center justify-center">
+                    <i id="theme-icon" data-lucide="moon" class="w-5 h-5 text-white"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- 1. BERANDA -->
+        <section id="beranda" class="tab-content active">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 auto-rows-min">
+                <!-- Bio Card -->
+                <div class="md:col-span-8 glass-card p-8 md:p-10 rounded-[3rem] bento-card flex flex-col md:flex-row gap-10 items-center overflow-hidden">
+                    <div class="relative flex-shrink-0">
+                        <div class="absolute -inset-2 bg-gradient-to-tr from-white to-transparent rounded-[2.5rem] opacity-30 blur-sm"></div>
+                        <img src="zhifa.jpg" alt="Profile" class="w-44 h-44 rounded-[2rem] object-cover shadow-2xl relative z-10">
+                    </div>
+                    <div class="text-center md:text-left">
+                        <h2 class="text-4xl font-extrabold mb-4 leading-tight" data-i18n="greeting">Halo, Saya Kayyasa Azifa!</h2>
+                        <p class="text-white/80 text-lg leading-relaxed mb-6 font-medium" data-i18n="bio">
+                            Seorang siswi yang termotivasi untuk aktif dalam berbagai kegiatan sosial seperti volunteer di berbagai lembaga maupun kegiatan lingkungan, serta aktif dalam mengasah pemahaman dengan mengikuti berbagai olimpiade biologi .
+                        </p>
+                        <div class="flex flex-wrap justify-center md:justify-start gap-3">
+                            <span class="px-5 py-2 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold uppercase tracking-wider">Available for hire</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experience Info -->
+                <div class="md:col-span-4 bg-white/10 glass-card p-10 rounded-[3rem] bento-card flex flex-col justify-between group">
+                    <div class="flex justify-between items-start">
+                        <div class="p-4 bg-white/20 rounded-2xl group-hover:rotate-12 transition-transform">
+                            <i data-lucide="book" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-[0.2em] opacity-60" data-i18n="experience">Pengalaman</span>
+                    </div>
+                    <div>
+                        <h3 class="text-6xl font-black mb-2">2+</h3>
+                        <p class="text-sm font-bold opacity-70 uppercase tracking-widest" data-i18n="exp_desc">Tahun Berkarya</p>
+                    </div>
+                </div>
+
+                <!-- Dynamic Carousel -->
+                <div class="md:col-span-12 glass-card p-3 rounded-[3.5rem] bento-card overflow-hidden relative group">
+                    <div id="carousel" class="carousel-track">
+                        <div class="w-full flex-shrink-0 p-2">
+                            <img src="mc1.jpg" class="w-full h-[400px] object-cover rounded-[2.8rem]" alt="Work 1">
+                        </div>
+                        <div class="w-full flex-shrink-0 p-2">
+                            <img src="volun1.jpg" class="w-full h-[400px] object-cover rounded-[2.8rem]" alt="Work 2">
+                        </div>
+                        <div class="w-full flex-shrink-0 p-2">
+                            <img src="volun3.jpg" class="w-full h-[400px] object-cover rounded-[2.8rem]" alt="Work 3">
+                        </div>
+                    </div>
+                    <div class="absolute inset-0 flex items-center justify-between px-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="moveCarousel(-1)" class="p-4 bg-white/10 backdrop-blur-xl rounded-full text-white hover:bg-white/30 border border-white/20"><i data-lucide="chevron-left"></i></button>
+                        <button onclick="moveCarousel(1)" class="p-4 bg-white/10 backdrop-blur-xl rounded-full text-white hover:bg-white/30 border border-white/20"><i data-lucide="chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Certificates Preview -->
+                <div class="md:col-span-12 grid grid-cols-2 md:grid-cols-4 gap-5">
+                    <div onclick="switchTab('sertifikat')" class="cursor-pointer glass-card p-8 rounded-[2.5rem] bento-card flex flex-col items-center justify-center gap-4 bg-emerald-500/20">
+                        <i data-lucide="award" class="w-10 h-10 text-emerald-300"></i>
+                        <span class="font-bold text-sm text-center">Volunteer</span>
+                    </div>
+                    <div onclick="switchTab('sertifikat')" class="cursor-pointer glass-card p-8 rounded-[2.5rem] bento-card flex flex-col items-center justify-center gap-4 bg-orange-500/20">
+                        <i data-lucide="award" class="w-10 h-10 text-orange-300"></i>
+                        <span class="font-bold text-sm text-center">Volunteer</span>
+                    </div>
+                    <div onclick="switchTab('sertifikat')" class="cursor-pointer glass-card p-8 rounded-[2.5rem] bento-card flex flex-col items-center justify-center gap-4 bg-blue-500/20">
+                        <i data-lucide="award" class="w-10 h-10 text-blue-300"></i>
+                        <span class="font-bold text-sm text-center">Academic</span>
+                    </div>
+                    <div onclick="switchTab('sertifikat')" class="cursor-pointer glass-card p-8 rounded-[2.5rem] bento-card flex flex-col items-center justify-center gap-4 bg-pink-500/20">
+                        <i data-lucide="award" class="w-10 h-10 text-white-300"></i>
+                        <span class="font-bold text-sm text-center">skills</span>
+                    </div>
+                    <div onclick="switchTab('sertifikat')" class="cursor-pointer glass-card p-8 rounded-[2.5rem] bento-card flex flex-col items-center justify-center gap-4 bg-white-500/20">
+                        <i data-lucide="plus" class="w-10 h-10 text-white/50"></i>
+                        <span class="font-bold text-sm" data-i18n="see_more">lihat semua</span>
+                    </div>
+   
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-10 glass-card p-10 rounded-[3rem] flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="text-center md:text-left">
+                    <p class="text-white/60 text-sm font-medium">© 2026 Kayyasa Azifa.</p>
+                </div>
+                <div class="flex gap-4">
+                    <a href="#" class="w-14 h-14 glass-card rounded-2xl flex items-center justify-center hover:bg-blue-600 transition-all group">
+                        <i data-lucide="facebook" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                    </a>
+                    <a href="#" class="w-14 h-14 glass-card rounded-2xl flex items-center justify-center hover:bg-red-600 transition-all group">
+                        <i data-lucide="youtube" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                    </a>
+                    <a href="#" class="w-14 h-14 glass-card rounded-2xl flex items-center justify-center hover:bg-pink-600 transition-all group">
+                        <i data-lucide="instagram" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                    </a>
+                </div>
+            </footer>
+        </section>
+
+        <!-- 2. SERTIFIKAT -->
+        <section id="sertifikat" class="tab-content">
+            <h2 class="text-4xl font-black mb-10 flex items-center gap-4">
+                <span class="p-3 glass-card rounded-2xl"><i data-lucide="scroll-text" class="text-emerald-400"></i></span>
+                <span data-i18n="cert_title">Galeri Sertifikat</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div onclick="openModal('cert1', 'tugas-web/zhifa.jpg', 'baktiku.jpg')" class="group cursor-pointer glass-card p-5 rounded-[2.5rem] bento-card">
+                    <div class="overflow-hidden rounded-2xl mb-6">
+                        <img src="baktiku.jpg" class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-700" alt="Cert 1">
+                    </div>
+                    <h3 class="font-bold text-xl mb-1">Voluntrip Relawan Baktikuu.id</h3>
+                    <p class="text-sm text-white/50">Issued: Jan 2023</p>
+                </div>
+                <!-- ... other certs ... -->
+                <div onclick="openModal('cert2', 'Volunteer Muda Mudi Mengabdi Lestravida', 'lestravida.jpg' , 'Ramadhan kami bagi2 takjil')" class="group cursor-pointer glass-card p-5 rounded-[2.5rem] bento-card">
+                    <div class="overflow-hidden rounded-2xl mb-6">
+                        <img src="lestravida.jpg" class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-700" alt="Cert 2">
+                    </div>
+                    <h3 class="font-bold text-xl mb-1">Volunteer Muda Mudi Mengabdi Lestravida</h3>
+                    <p class="text-sm text-white/50">Issued: March 2023</p>
+                </div>
+                <div onclick="openModal('cert3', 'Peringkat 1 di Kelas', 'peringkat.jpg' , 'Ramadhan kami bagi2 takjil')" class="group cursor-pointer glass-card p-5 rounded-[2.5rem] bento-card">
+                    <div class="overflow-hidden rounded-2xl mb-6">
+                        <img src="peringkat.jpg" class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-700" alt="Cert 3">
+                    </div>
+                    <h3 class="font-bold text-xl mb-1">Peringkat 1 di Kelas</h3>
+                    <p class="text-sm text-white/50">Issued: March 2023</p>
+                </div>
+                <div onclick="openModal('cert4', 'Siswi Berprestasi Bidang Keterampilan', 'ket2.jpg' , 'Ramadhan kami bagi2 takjil')" class="group cursor-pointer glass-card p-5 rounded-[2.5rem] bento-card">
+                    <div class="overflow-hidden rounded-2xl mb-6">
+                        <img src="ket2.jpg" class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-700" alt="Cert 4">
+                    </div>
+                    <h3 class="font-bold text-xl mb-1">Siswi Berprestasi Bidang Keterampilan</h3>
+                    <p class="text-sm text-white/50">Issued: March 2023</p>
+
+            </div>
+        </section>
+
+        <!-- 3. KEAHLIAN -->
+        <section id="keahlian" class="tab-content">
+            <h2 class="text-4xl font-black mb-10 flex items-center gap-4">
+                <span class="p-3 glass-card rounded-2xl"><i data-lucide="cpu" class="text-purple-400"></i></span>
+                <span data-i18n="skill_title">Keahlian</span>
+            </h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-6">
+                <div class="glass-card p-8 rounded-[2.5rem] bento-card flex flex-col items-center gap-4">
+                    <div class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="book" class="w-10 h-10 text-blue-400"></i>
+                    </div>
+                    <span class="font-bold text-sm uppercase tracking-widest">Public Speaking</span>
+                </div>
+                <div class="glass-card p-8 rounded-[2.5rem] bento-card flex flex-col items-center gap-4">
+                    <div class="w-16 h-16 bg-green-500/20 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="compass" class="w-10 h-10 text-green-400"></i>
+                    </div>
+                    <span class="font-bold text-sm uppercase tracking-widest">Leadership</span>
+                </div>
+                <div class="glass-card p-8 rounded-[2.5rem] bento-card flex flex-col items-center gap-4">
+                    <div class="w-16 h-16 bg-cyan-500/20 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="pen" class="w-10 h-10 text-cyan-400"></i>
+                    </div>
+                    <span class="font-bold text-sm uppercase tracking-widest">writing short stories and other written works</span>
+                </div>  
+                <div class="glass-card p-8 rounded-[2.5rem] bento-card flex flex-col items-center gap-4">
+                    <div class="w-16 h-16 bg-cyan-500/20 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="award" class="w-10 h-10 text-cyan-400"></i>
+                    </div>
+                    <span class="font-bold text-sm uppercase tracking-widest">Academic</span>
+                </div>  
+
+
+        </section>
+
+        <!-- 4. PROJECT -->
+        <section id="project" class="tab-content">
+            <h2 class="text-4xl font-black mb-10 flex items-center gap-4">
+                <span class="p-3 glass-card rounded-2xl"><i data-lucide="layers" class="text-orange-400"></i></span>
+                <span data-i18n="project_title">Galeri Saya</span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div onclick="openModal('proj1', 'Meracik buka puasa bersama adik panti teman yatim aceh', 'momen1.jpg', 'Sistem monitoring energi real-time dengan visualisasi data interaktif.')" class="cursor-pointer group glass-card rounded-[3.5rem] overflow-hidden bento-card">
+                    <div class="relative overflow-hidden">
+                        <img src="momen1.jpg" class="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-700" alt="Project 1">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-10">
+                            <div>
+                                <h3 class="text-3xl font-black mb-2">Volunteer</h3>
+                                <p class="text-white/70 font-medium" data-i18n="proj1_desc">Menyiapkan menu untuk berbuka puasa dan bermain permainan Ramadan bersama anak-anak panti asuhan Aceh..</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div onclick="openModal('proj2', 'berkeliling dan bermain di museum bersama teman teman panti asuhan', 'momen2.jpg', 'Sistem monitoring energi real-time dengan visualisasi data interaktif.')" class="cursor-pointer group glass-card rounded-[3.5rem] overflow-hidden bento-card">
+                    <div class="relative overflow-hidden">
+                        <img src="momen2.jpg" class="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-700" alt="Project 2">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-10">
+                            <div>
+                                <h3 class="text-3xl font-black mb-2">Volunteer</h3>
+                                <p class="text-white/70 font-medium" data-i18n="proj2_desc">berkeliling dan bermain di museum bersama teman teman panti asuhan.</p>
+                            </div>
+                        </div>
+                    </div>
+        
+           
+        </section>
+
+        <!-- 5. KONTAK -->
+        <section id="kontak" class="tab-content">
+            <h2 class="text-4xl font-black mb-10 flex items-center gap-4">
+                <span class="p-3 glass-card rounded-2xl"><i data-lucide="mail" class="text-blue-400"></i></span>
+                <span data-i18n="contact_title">Hubungi Saya</span>
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Map -->
+                <div class="lg:col-span-7 h-[450px] glass-card rounded-[3rem] overflow-hidden p-3 bento-card">
+                    <iframe 
+                        src="map2.jpg" 
+                        class="w-full h-full border-0 rounded-[2.5rem] grayscale invert" 
+                        allowfullscreen="" 
+                        loading="lazy">
+                    </iframe>
+                </div>
+                
+                <!-- Contact Details -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="glass-card p-10 rounded-[3rem] bento-card">
+                        <h3 class="text-2xl font-black mb-4 uppercase tracking-tighter" data-i18n="work_loc">Lokasi Kerja</h3>
+                        <p class="text-white/70 text-lg flex items-start gap-4">
+                            <i data-lucide="map-pin" class="w-6 h-6 text-pink-400 flex-shrink-0 mt-1"></i>
+                            Pango Deah, Ulee kareng, banda Aceh.
+                        </p>
+                    </div>
+                    <div class="glass-card p-10 rounded-[3rem] bento-card bg-white/5 flex items-center gap-6">
+                        <div class="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center">
+                            <i data-lucide="phone" class="w-8 h-8 text-blue-400"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-black uppercase opacity-50">Phone</p>
+                            <p class="text-2xl font-black">+62 851 3837 6637</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="lg:col-span-12 glass-card p-12 rounded-[4rem] bento-card">
+                    <form onsubmit="handleSendEmail(event)" class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div class="space-y-6">
+                            <div class="group">
+                                <label class="block text-xs font-black uppercase tracking-[0.2em] mb-3 opacity-60" data-i18n="form_name">Nama Lengkap</label>
+                                <input type="text" required class="w-full px-8 py-5 rounded-3xl bg-white/5 border border-white/10 focus:border-white/40 focus:bg-white/10 outline-none transition-all text-lg font-medium" placeholder="kayyasa azifa">
+                            </div>
+                            <div class="group">
+                                <label class="block text-xs font-black uppercase tracking-[0.2em] mb-3 opacity-60" data-i18n="form_email">Email</label>
+                                <input type="email" required class="w-full px-8 py-5 rounded-3xl bg-white/5 border border-white/10 focus:border-white/40 focus:bg-white/10 outline-none transition-all text-lg font-medium" placeholder="kayys@example.com">
+                            </div>
+                        </div>
+                        <div class="flex flex-col">
+                            <label class="block text-xs font-black uppercase tracking-[0.2em] mb-3 opacity-60" data-i18n="form_msg">Pesan</label>
+                            <textarea rows="6" required class="w-full px-8 py-5 rounded-3xl bg-white/5 border border-white/10 focus:border-white/40 focus:bg-white/10 outline-none transition-all text-lg font-medium flex-grow" placeholder="Tuliskan pesan Anda di sini..."></textarea>
+                        </div>
+                        <div class="md:col-span-2 flex justify-end">
+                            <button type="submit" class="px-12 py-6 bg-white text-indigo-600 hover:bg-white/90 font-black rounded-3xl transition-all flex items-center gap-4 text-xl group shadow-2xl">
+                                <span data-i18n="form_btn">Kirim Pesan</span>
+                                <i data-lucide="send" class="w-6 h-6 group-hover:translate-x-2 transition-transform"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Navigation Bar (Frosted Glass Floating) -->
+    <nav class="fixed bottom-8 left-1/2 -translate-x-1/2 w-[90%] max-w-xl glass-card rounded-[2.5rem] p-3 flex justify-between items-center shadow-2xl z-50 border border-white/30 backdrop-blur-2xl">
+        <button onclick="switchTab('beranda')" class="nav-btn flex-1 flex flex-col items-center py-4 rounded-2xl transition-all group active-nav" id="nav-beranda">
+            <i data-lucide="home" class="w-6 h-6"></i>
+            <span class="text-[9px] mt-1 font-black uppercase tracking-widest hidden md:block" data-i18n="nav_home">Beranda</span>
+        </button>
+        <button onclick="switchTab('sertifikat')" class="nav-btn flex-1 flex flex-col items-center py-4 rounded-2xl transition-all group opacity-40 hover:opacity-100" id="nav-sertifikat">
+            <i data-lucide="award" class="w-6 h-6"></i>
+            <span class="text-[9px] mt-1 font-black uppercase tracking-widest hidden md:block" data-i18n="nav_cert">Sertifikat</span>
+        </button>
+        <button onclick="switchTab('keahlian')" class="nav-btn flex-1 flex flex-col items-center py-4 rounded-2xl transition-all group opacity-40 hover:opacity-100" id="nav-keahlian">
+            <i data-lucide="cpu" class="w-6 h-6"></i>
+            <span class="text-[9px] mt-1 font-black uppercase tracking-widest hidden md:block" data-i18n="nav_skill">Keahlian</span>
+        </button>
+        <button onclick="switchTab('project')" class="nav-btn flex-1 flex flex-col items-center py-4 rounded-2xl transition-all group opacity-40 hover:opacity-100" id="nav-project">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+            <span class="text-[9px] mt-1 font-black uppercase tracking-widest hidden md:block" data-i18n="nav_proj">Project</span>
+        </button>
+        <button onclick="switchTab('kontak')" class="nav-btn flex-1 flex flex-col items-center py-4 rounded-2xl transition-all group opacity-40 hover:opacity-100" id="nav-kontak">
+            <i data-lucide="mail" class="w-6 h-6"></i>
+            <span class="text-[9px] mt-1 font-black uppercase tracking-widest hidden md:block" data-i18n="nav_contact">Kontak</span>
+        </button>
+    </nav>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-6 bg-black/80 backdrop-blur-xl">
+        <div class="glass-card max-w-3xl w-full rounded-[3.5rem] overflow-hidden shadow-2xl animate-slideUp border border-white/20">
+            <div class="relative">
+                <img id="modal-img" src="" class="w-full h-96 object-cover" alt="Detail">
+                <button onclick="closeModal()" class="absolute top-6 right-6 p-4 glass-card text-white rounded-full hover:bg-white/20"><i data-lucide="x"></i></button>
+            </div>
+            <div class="p-10">
+                <h3 id="modal-title" class="text-3xl font-black mb-4 uppercase tracking-tighter">Title</h3>
+                <p id="modal-desc" class="text-white/70 text-lg font-medium leading-relaxed mb-8">Description goes here.</p>
+                <div class="flex justify-end">
+                    <button onclick="closeModal()" class="px-10 py-4 glass-card font-black uppercase tracking-widest text-xs hover:bg-white/20 transition-all">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentLang = 'ID';
+        let isDarkMode = false;
+        let carouselIndex = 0;
+
+        const translations = {
+            ID: {
+                loading: 'Memuat...',
+                greeting: 'Halo, Saya Kayyasa Azifa!',
+                bio: 'Seorang siswi yang termotivasi untuk aktif dalam berbagai kegiatan sosial seperti volunteer di berbagai lembaga maupun kegiatan lingkungan, serta aktif dalam mengasah pemahaman dengan mengikuti berbagai olimpiade biologi.',
+                experience: 'Pengalaman',
+                exp_desc: 'Tahun Berkarya',
+                see_more: 'Lihat Semua',
+                cert_title: 'Galeri Sertifikat',
+                skill_title: 'Keahlian',
+                project_title: 'Galeri Saya',
+                proj1_desc: 'Menyiapkan menu untuk berbuka puasa dan bermain permainan Ramadan bersama anak-anak panti asuhan Aceh..',
+                proj2_desc: 'berkeliling dan bermain di museum bersama teman teman panti asuhan.',
+                contact_title: 'Hubungi Saya',
+                work_loc: 'Alamat',
+                form_name: 'Nama Lengkap',
+                form_email: 'Email',
+                form_msg: 'Pesan',
+                form_btn: 'Kirim Pesan',
+                nav_home: 'Beranda',
+                nav_cert: 'Sertifikat',
+                nav_skill: 'Keahlian',
+                nav_proj: 'Galeri',
+                nav_contact: 'Kontak'
+            },
+            EN: {
+                loading: 'Loading...',
+                greeting: 'Hi, I am Kayyasa Azifa!',
+                bio: 'A student who is motivated to be active in various social activities such as volunteering in various institutions and environmental activities, and is active in honing her understanding by participating in various biology olympiads.',
+                experience: 'Experience',
+                exp_desc: 'Years of Experience',
+                see_more: 'See More',
+                cert_title: 'Certification Gallery',
+                skill_title: 'Skill',
+                project_title: 'My Gallery',
+                proj1_desc: 'Preparing a menu for breaking the fast and playing Ramadan games with the children of the Aceh orphanage.',
+                proj2_desc: 'walking and playing in the museum with friends from the orphanage.',
+                contact_title: 'Get In Touch',
+                work_loc: 'Address',
+                form_name: 'Full Name',
+                form_email: 'Email',
+                form_msg: 'Message',
+                form_btn: 'Send Message',
+                nav_home: 'Home',
+                nav_cert: 'Certificates',
+                nav_skill: 'Skills',
+                nav_proj: 'Gallery',
+                nav_contact: 'Contact'
+            }
+        };
+
+        lucide.createIcons();
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.documentElement.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+            icon.setAttribute('data-lucide', isDarkMode ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ID' ? 'EN' : 'ID';
+            document.getElementById('lang-label').innerText = currentLang === 'ID' ? 'EN' : 'ID';
+            updateContent();
+        }
+
+        function updateContent() {
+            const langData = translations[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (langData[key]) el.innerText = langData[key];
+            });
+            document.getElementById('loading-text').innerText = langData.loading;
+        }
+
+        function switchTab(tabId) {
+            const loader = document.getElementById('loading');
+            loader.style.display = 'flex';
+
+            setTimeout(() => {
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                document.getElementById(tabId).classList.add('active');
+
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.add('opacity-40');
+                    btn.classList.remove('active-nav', 'bg-white/10');
+                });
+                
+                const activeNav = document.getElementById(`nav-${tabId}`);
+                activeNav.classList.remove('opacity-40');
+                activeNav.classList.add('active-nav', 'bg-white/10');
+
+                loader.style.display = 'none';
+                lucide.createIcons();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 700);
+        }
+
+        function moveCarousel(direction) {
+            const track = document.getElementById('carousel');
+            const slides = track.children.length;
+            carouselIndex = (carouselIndex + direction + slides) % slides;
+            track.style.transform = `translateX(-${carouselIndex * 100}%)`;
+        }
+
+        function openModal(id, title, img, desc = '') {
+            const modal = document.getElementById('modal');
+            document.getElementById('modal-img').src = img;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc || 'Detail informasi lengkap mengenai pencapaian ini tersedia melalui dokumentasi fisik.';
+            modal.style.display = 'flex';
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function handleSendEmail(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const original = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="animate-spin w-6 h-6"></i> Sending...`;
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                window.location.href = "mailto:john.doe@example.com?subject=Portfolio Inquiry";
+                btn.innerHTML = original;
+                lucide.createIcons();
+            }, 1000);
+        }
+
+        setInterval(() => {
+            if (document.getElementById('beranda').classList.contains('active')) {
+                moveCarousel(1);
+            }
+        }, 6000);
+
+        window.onload = () => {
+            updateContent();
+            document.getElementById('nav-beranda').classList.remove('opacity-40');
+            document.getElementById('nav-beranda').classList.add('bg-white/10');
+        };
+    </script>
+</body>
+</html>
